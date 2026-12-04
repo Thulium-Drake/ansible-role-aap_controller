@@ -23,9 +23,28 @@
     job_type: "{{ schedule[0]['job_type'] | default(omit) }}"
     labels: "{{ schedule[0]['labels'] | default(omit) }}"
     limit: "{{ schedule[0]['limit'] | default(omit) }}"
-    rrule: "{{ q('awx.awx.schedule_rrule', schedule[1]['type'], every=schedule[1]['frequency'], start_date=schedule[1]['start_date'], timezone=aap_controller_timezone) }}"
+    rrule: "{{ q('awx.awx.schedule_rrule', schedule[1]['type'], **aap_controller_schedule_rrule_parameters) }}"
     scm_branch: "{{ schedule[0]['scm_branch'] | default(omit) }}"
     skip_tags: "{{ schedule[0]['skip_tags'] | default(omit) }}"
     timeout: "{{ schedule[0]['timeout'] | default(omit) }}"
     unified_job_template: "{{ schedule[0]['name'] | default(omit) }}"
     verbosity: "{{ schedule[0]['verbosity'] | default(omit) }}"
+  vars:
+    # Only options which are actually set are handed to the lookup plugin, as
+    # the plugin treats the presence of a key as a reason to use it.
+    aap_controller_schedule_rrule_parameters: >-
+      {{
+        {
+          'every': schedule[1]['frequency'] | default(1, true) | int,
+          'start_date': (schedule[1]['start_date'] | string) if schedule[1]['start_date'] | default(none) is not none else none,
+          'end_on': (schedule[1]['end_on'] | string) if schedule[1]['end_on'] | default(none) is not none else none,
+          'on_days': schedule[1]['on_days'] | default(none, true),
+          'month_day_number': schedule[1]['month_day_number'] | default(none, true),
+          'on_the': schedule[1]['on_the'] | default(none, true),
+          'timezone': schedule[1]['timezone'] | default(aap_controller_timezone, true)
+        }
+        | dict2items
+        | rejectattr('value', 'none')
+        | rejectattr('value', 'equalto', '')
+        | items2dict
+      }}

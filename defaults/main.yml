@@ -125,8 +125,21 @@ aap_controller_execution_environments: []
 # For a full list of options, please see the awx.awx.inventory and inventory_source documentation
 aap_controller_inventories: []
 
-# Job templates to create, has support for simple schedules with the 'schedules key'
-# NOTE: when scheduling jobs, start_date is required!
+# Job templates to create, has support for schedules with the 'schedules' key
+#
+# A schedule takes the options of the awx.awx.schedule_rrule lookup plugin,
+# all of them are optional except 'description' and  'type':
+#   description       short description of the schedule: 'Run every day'
+#   type              'none', 'minute', 'hour', 'day', 'week' or 'month'
+#   frequency         repetition in minutes/hours/days/weeks/months, defaults to 1
+#   start_date        'YYYY-MM-DD HH:MM:SS', defaults to 'now'; omitting it makes
+#                     the generated rrule differ on every run (never idempotent)
+#   end_on            number of occurrences or a date ('YYYY-MM-DD HH:MM:SS')
+#   on_days           for 'week': comma separated weekdays ('monday,thursday')
+#   month_day_number  for 'month': day of the month (1-31)
+#   on_the            for 'month': 'first monday', 'last friday', etc.
+#   timezone          overrides aap_controller_timezone for this schedule
+#
 # - name: 'Example Job'
 #   job_type: 'run'
 #   organization: 'Example'
@@ -140,12 +153,26 @@ aap_controller_inventories: []
 #       start_date: '2024-01-01 11:00:00'
 #   credentials:
 #     - 'Example-RunKey'
+# - name: 'Example Monthly Job'
+#   job_type: 'run'
+#   organization: 'Example'
+#   inventory: 'Local'
+#   project: 'Example-Infra'
+#   playbook: 'ping.yml'
+#   schedules:
+#     - type: 'month'
+#       frequency: '1'
+#       on_the: 'first monday'
+#       description: 'Repeat every first monday of the month at 11:30'
+#       start_date: '2024-01-01 11:30:00'
+#   credentials:
+#     - 'Example-RunKey'
 #
 # For a full list of options, please see the awx.awx.project documentation
 aap_controller_job_templates: []
 
-# Workflow templates to create, has support for simple schedules with the 'schedules key'
-# NOTE: when scheduling jobs, start_date is required!
+# Workflow templates to create, has support for schedules with the 'schedules' key
+# NOTE: the schedule options are the same as for job templates above
 # - name: 'Example Workflow'
 #   organization: 'Example'
 #   schedules:

@@ -28,8 +28,9 @@ This will allow greater control on what aspects of AAP you want to configure at 
 
 # Scheduling jobs
 Apart from configuring most AAP aspects rather straigthforward, this role supports scheduling
-jobs and workflows with simple schedules (such as every X minutes/hours/etc.). Please see
-defaults/main.yml for more information.
+jobs and workflows with schedules (every X minutes/hours/etc., weekly, monthly, or a single
+run). Schedules accept the options of the `awx.awx.schedule_rrule` lookup plugin, please see
+defaults/main.yml for the supported keys and examples.
 
 # Workarounds and/or issues
 For some quirks in AAP you'll need a workaround, this sections describes the ones I needed:
